@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'project_list_screen.dart';
+
 import 'marketplace_list_screen.dart';
+import 'project_list_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -21,20 +22,38 @@ class HomeScreen extends StatelessWidget {
           children: [
             ElevatedButton(
               style: buttonStyle,
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProjectListScreen(source: 'REST'))),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const ProjectListScreen(source: 'REST'),
+                ),
+              ),
               child: const Text('Abrir REST', style: TextStyle(fontSize: 18)),
             ),
             const SizedBox(height: 20),
             ElevatedButton(
               style: buttonStyle,
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProjectListScreen(source: 'GraphQL'))),
-              child: const Text('Abrir GraphQL', style: TextStyle(fontSize: 18)),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const ProjectListScreen(source: 'GraphQL'),
+                ),
+              ),
+              child: const Text(
+                'Abrir GraphQL',
+                style: TextStyle(fontSize: 18),
+              ),
             ),
             const SizedBox(height: 20),
             ElevatedButton(
               style: buttonStyle,
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MarketplaceListScreen())),
-              child: const Text('Abrir Marketplace', style: TextStyle(fontSize: 18)),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const MarketplaceListScreen(),
+                ),
+              ),
+              child: const Text(
+                'Abrir Marketplace',
+                style: TextStyle(fontSize: 18),
+              ),
             ),
           ],
         ),

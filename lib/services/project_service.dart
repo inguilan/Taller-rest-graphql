@@ -1,8 +1,8 @@
 import 'dart:async';
 
+import '../models/member.dart';
 import '../models/project.dart';
 import '../models/task.dart';
-import '../models/member.dart';
 
 class ProjectService {
   final List<Project> _store = [];
@@ -13,8 +13,17 @@ class ProjectService {
     return List.from(_store);
   }
 
-  Future<Project> create(String name, {String description = '', DateTime? dueDate}) async {
-    final p = Project(id: _nextId++, name: name, description: description, dueDate: dueDate);
+  Future<Project> create(
+    String name, {
+    String description = '',
+    DateTime? dueDate,
+  }) async {
+    final p = Project(
+      id: _nextId++,
+      name: name,
+      description: description,
+      dueDate: dueDate,
+    );
     _store.add(p);
     await Future.delayed(const Duration(milliseconds: 200));
     return p;
@@ -46,7 +55,14 @@ class ProjectService {
   Future<Task> addTask(int projectId, Task task) async {
     final p = await getById(projectId);
     if (p == null) throw Exception('Project not found');
-    final t = Task(id: DateTime.now().millisecondsSinceEpoch, title: task.title, description: task.description, dueDate: task.dueDate, assigneeId: task.assigneeId, done: task.done);
+    final t = Task(
+      id: DateTime.now().millisecondsSinceEpoch,
+      title: task.title,
+      description: task.description,
+      dueDate: task.dueDate,
+      assigneeId: task.assigneeId,
+      done: task.done,
+    );
     p.tasks.add(t);
     await update(p);
     return t;
@@ -64,7 +80,11 @@ class ProjectService {
   Future<Member> addMember(int projectId, Member m) async {
     final p = await getById(projectId);
     if (p == null) throw Exception('Project not found');
-    final member = Member(id: DateTime.now().millisecondsSinceEpoch, name: m.name, email: m.email);
+    final member = Member(
+      id: DateTime.now().millisecondsSinceEpoch,
+      name: m.name,
+      email: m.email,
+    );
     p.members.add(member);
     await update(p);
     return member;

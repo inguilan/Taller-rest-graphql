@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../models/project.dart';
-import '../services/project_service.dart';
-import '../services/project_rest_service.dart';
 import '../services/project_graphql_service.dart';
+import '../services/project_rest_service.dart';
+import '../services/project_service.dart';
 import 'project_form_screen.dart';
 
 class ProjectListScreen extends StatefulWidget {
@@ -38,16 +39,25 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
   }
 
   void _createSample() async {
-    final p = await service.create('Nuevo Proyecto', description: 'Proyecto de ejemplo');
+    final p = await service.create(
+      'Nuevo Proyecto',
+      description: 'Proyecto de ejemplo',
+    );
     setState(() {
       future = service.list();
     });
     // open details
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProjectDetailScreen(projectId: p.id, service: service)));
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ProjectDetailScreen(projectId: p.id, service: service),
+      ),
+    );
   }
 
   void _openCreateForm() async {
-    final created = await Navigator.of(context).push<Project?>(MaterialPageRoute(builder: (_) => ProjectFormScreen(service: service)));
+    final created = await Navigator.of(context).push<Project?>(
+      MaterialPageRoute(builder: (_) => ProjectFormScreen(service: service)),
+    );
     if (created != null) setState(() => future = service.list());
   }
 
@@ -56,33 +66,60 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Proyectos')),
       body: _buildBody(),
-      floatingActionButton: widget.source == 'GraphQL' ? _buildGqlFab() : FloatingActionButton(onPressed: _openCreateForm, child: const Icon(Icons.add)),
+      floatingActionButton: widget.source == 'GraphQL'
+          ? _buildGqlFab()
+          : FloatingActionButton(
+              onPressed: _openCreateForm,
+              child: const Icon(Icons.add),
+            ),
     );
   }
 
   Widget _buildBody() {
     if (widget.source == 'GraphQL') {
-      if (_selectedGraphqlProject == null) return const Center(child: CircularProgressIndicator());
+      if (_selectedGraphqlProject == null)
+        return const Center(child: CircularProgressIndicator());
       final p = _selectedGraphqlProject!;
       return Padding(
         padding: const EdgeInsets.all(12.0),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(p.name, style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 8),
-          Text(p.description),
-          const SizedBox(height: 12),
-          const Text('Tareas', style: TextStyle(fontWeight: FontWeight.bold)),
-          ...p.tasks.map((t) => ListTile(title: Text(t.title), trailing: Checkbox(value: t.done, onChanged: (_) {}))),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(p.name, style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 8),
+            Text(p.description),
+            const SizedBox(height: 12),
+            const Text('Tareas', style: TextStyle(fontWeight: FontWeight.bold)),
+            ...p.tasks.map(
+              (t) => ListTile(
+                title: Text(t.title),
+                trailing: Checkbox(value: t.done, onChanged: (_) {}),
+              ),
+            ),
+          ],
+        ),
       );
     }
 
     return FutureBuilder<List<Project>>(
       future: widget.source == 'REST' ? restService.fetchAll() : future,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+        if (snapshot.connectionState == ConnectionState.waiting)
+          return const Center(child: CircularProgressIndicator());
         final list = snapshot.data ?? [];
-        if (list.isEmpty) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [const Text('No hay proyectos'), ElevatedButton(onPressed: _createSample, child: const Text('Crear uno'))]));
+        if (list.isEmpty)
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('No hay proyectos'),
+                ElevatedButton(
+                  onPressed: _createSample,
+                  child: const Text('Crear uno'),
+                ),
+              ],
+            ),
+          );
         return RefreshIndicator(
           onRefresh: () async => setState(() {}),
           child: ListView.builder(
@@ -92,7 +129,12 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
               return ListTile(
                 title: Text(p.name),
                 subtitle: Text(p.description),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProjectDetailScreen(projectId: p.id, service: service))),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        ProjectDetailScreen(projectId: p.id, service: service),
+                  ),
+                ),
               );
             },
           ),
@@ -117,7 +159,11 @@ class ProjectDetailScreen extends StatefulWidget {
   final int projectId;
   final ProjectService service;
 
-  const ProjectDetailScreen({required this.projectId, required this.service, super.key});
+  const ProjectDetailScreen({
+    required this.projectId,
+    required this.service,
+    super.key,
+  });
 
   @override
   State<ProjectDetailScreen> createState() => _ProjectDetailScreenState();
@@ -139,19 +185,38 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
       body: FutureBuilder<Project?>(
         future: future,
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+          if (snapshot.connectionState == ConnectionState.waiting)
+            return const Center(child: CircularProgressIndicator());
           final p = snapshot.data;
-          if (p == null) return const Center(child: Text('Proyecto no encontrado'));
+          if (p == null)
+            return const Center(child: Text('Proyecto no encontrado'));
           return Padding(
             padding: const EdgeInsets.all(12.0),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(p.name, style: Theme.of(context).textTheme.headlineSmall),
-              const SizedBox(height: 8),
-              Text(p.description),
-              const SizedBox(height: 12),
-              const Text('Tareas', style: TextStyle(fontWeight: FontWeight.bold)),
-              ...p.tasks.map((t) => ListTile(title: Text(t.title), trailing: Checkbox(value: t.done, onChanged: (_) async { await widget.service.toggleTaskDone(p.id, t.id); setState(() {}); }))),
-            ]),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(p.name, style: Theme.of(context).textTheme.headlineSmall),
+                const SizedBox(height: 8),
+                Text(p.description),
+                const SizedBox(height: 12),
+                const Text(
+                  'Tareas',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                ...p.tasks.map(
+                  (t) => ListTile(
+                    title: Text(t.title),
+                    trailing: Checkbox(
+                      value: t.done,
+                      onChanged: (_) async {
+                        await widget.service.toggleTaskDone(p.id, t.id);
+                        setState(() {});
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
           );
         },
       ),

@@ -16,7 +16,8 @@ class ProjectRestService {
       return Project(
         id: id,
         name: 'Proyecto REST #$id ${now.second}',
-        description: 'Descripción generada desde el servicio REST (seed ${now.millisecondsSinceEpoch % 1000}).',
+        description:
+            'Descripción generada desde el servicio REST (seed ${now.millisecondsSinceEpoch % 1000}).',
         dueDate: now.add(Duration(days: 7 + _rng.nextInt(30))),
         tasks: [],
         members: [],

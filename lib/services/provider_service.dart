@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import '../models/provider.dart';
 
 class ProviderService {
@@ -11,8 +12,14 @@ class ProviderService {
       return ProviderModel(
         id: id,
         name: 'Proveedor #$id',
-        category: ['Plomería', 'Electricidad', 'Limpieza', 'Jardinería'][id % 4],
-        bio: 'Profesional con experiencia en servicios locales. Disponible según agenda.',
+        category: [
+          'Plomería',
+          'Electricidad',
+          'Limpieza',
+          'Jardinería',
+        ][id % 4],
+        bio:
+            'Profesional con experiencia en servicios locales. Disponible según agenda.',
         avatarUrl: 'https://randomuser.me/api/portraits/men/${20 + id}.jpg',
         rating: 3.5 + _rng.nextDouble() * 1.5,
       );

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../models/project.dart';
+
 import '../services/project_service.dart';
 
 class ProjectFormScreen extends StatefulWidget {
@@ -25,7 +25,11 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    final p = await widget.service.create(_nameCtrl.text, description: _descCtrl.text, dueDate: _dueDate);
+    final p = await widget.service.create(
+      _nameCtrl.text,
+      description: _descCtrl.text,
+      dueDate: _dueDate,
+    );
     Navigator.of(context).pop(p);
   }
 
@@ -37,17 +41,45 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
         padding: const EdgeInsets.all(16.0),
         child: Form(
           key: _formKey,
-          child: Column(children: [
-            TextFormField(controller: _nameCtrl, decoration: const InputDecoration(labelText: 'Nombre'), validator: (v) => (v == null || v.isEmpty) ? 'Requerido' : null),
-            TextFormField(controller: _descCtrl, decoration: const InputDecoration(labelText: 'Descripción')),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(child: Text(_dueDate == null ? 'Fecha de vencimiento: -' : 'Fecha de vencimiento: ${_dueDate!.toLocal().toIso8601String().split('T').first}')),
-              TextButton(onPressed: () async { final d = await showDatePicker(context: context, initialDate: DateTime.now(), firstDate: DateTime(2000), lastDate: DateTime(2100)); if (d != null) setState(() => _dueDate = d); }, child: const Text('Seleccionar'))
-            ]),
-            const SizedBox(height: 18),
-            ElevatedButton(onPressed: _submit, child: const Text('Crear'))
-          ]),
+          child: Column(
+            children: [
+              TextFormField(
+                controller: _nameCtrl,
+                decoration: const InputDecoration(labelText: 'Nombre'),
+                validator: (v) => (v == null || v.isEmpty) ? 'Requerido' : null,
+              ),
+              TextFormField(
+                controller: _descCtrl,
+                decoration: const InputDecoration(labelText: 'Descripción'),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _dueDate == null
+                          ? 'Fecha de vencimiento: -'
+                          : 'Fecha de vencimiento: ${_dueDate!.toLocal().toIso8601String().split('T').first}',
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () async {
+                      final d = await showDatePicker(
+                        context: context,
+                        initialDate: DateTime.now(),
+                        firstDate: DateTime(2000),
+                        lastDate: DateTime(2100),
+                      );
+                      if (d != null) setState(() => _dueDate = d);
+                    },
+                    child: const Text('Seleccionar'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              ElevatedButton(onPressed: _submit, child: const Text('Crear')),
+            ],
+          ),
         ),
       ),
     );
