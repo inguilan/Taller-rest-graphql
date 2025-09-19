@@ -1,0 +1,1 @@
+Si prefiere inicializar GraphQL client globalmente, use GraphQLProvider y ValueNotifier<GraphQLClient> en main.dart
